@@ -1,6 +1,6 @@
 {
   "logging": {
-    "level": "debug",
+    "level": "info",
     "enableConsoleLog": true,
     "enableConsoleColors": true,
     "logFile": "core.log",
@@ -62,10 +62,10 @@
         "4031": {
           "listenAddress": "0.0.0.0",
           "name": "nerdminer / ultra Low-Diff Scrypt",
-          "difficulty": 0.0003,
+          "difficulty": 0.0002441371325370145,
           "varDiff": {
-            "minDiff": 0.0001,
-            "maxDiff": 0.1,
+            "minDiff": 0.0002,
+            "maxDiff": 1,
             "targetTime": 15,
             "retargetTime": 60,
             "variancePercent": 30
