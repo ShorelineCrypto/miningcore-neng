@@ -31,6 +31,7 @@ public class CoinTemplateValidationTest : TestBase
 
             Assert.NotEmpty(t.Name);
             Assert.NotEmpty(t.Symbol);
+            Assert.NotNull(t.ExplorerBlockLinks);
             Assert.True(CoinTemplate.Families.ContainsKey(t.Family));
             Assert.NotNull(cft.DeclaredMembers.SingleOrDefault(x => x.Name == t.Family.ToString())?.GetCustomAttribute<EnumMemberAttribute>(false));
 

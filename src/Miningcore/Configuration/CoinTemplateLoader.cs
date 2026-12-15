@@ -41,6 +41,8 @@ public static class CoinTemplateLoader
                 };
             }
 
+            result.ExplorerBlockLinks ??= new Dictionary<string, string>();
+
             // Record the source of the template
             result.Source = filename;
 
