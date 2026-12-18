@@ -28,6 +28,7 @@ public class BitcoinJob
     protected bool isPoS;
     protected bool isCheetahTemplate;
     protected int maxFutureNTimeSeconds = 7200;
+    protected int cheetahTimestampAheadSeconds;
     protected string txComment;
     protected PayeeBlockTemplateExtra payeeParameters;
 
@@ -548,6 +549,11 @@ public class BitcoinJob
 
     public BlockTemplate BlockTemplate { get; protected set; }
     public double Difficulty { get; protected set; }
+    public bool IsCheetahTemplate => isCheetahTemplate;
+    public long PreviousBlockAgeSeconds =>
+        BlockTemplate?.PreviousBlockTime > 0 ?
+            ((DateTimeOffset) clock.Now).ToUnixTimeSeconds() - (long) BlockTemplate.PreviousBlockTime :
+            -1;
 
     public string JobId { get; protected set; }
 
@@ -588,6 +594,14 @@ public class BitcoinJob
             Math.Max(1e-9, coin.CheetahDifficulty.Value * 0.01);
         maxFutureNTimeSeconds = extraPoolConfig?.MaxFutureNTimeSeconds ??
             coin.MaxFutureNTimeSeconds ?? 7200;
+        cheetahTimestampAheadSeconds = coin.CheetahTimestampAheadSeconds ?? 0;
+
+        if(isCheetahTemplate && cheetahTimestampAheadSeconds > 0)
+        {
+            var now = ((DateTimeOffset) clock.Now).ToUnixTimeSeconds();
+            BlockTemplate.CurTime = ApplyCheetahTimestamp(
+                BlockTemplate.CurTime, now, cheetahTimestampAheadSeconds);
+        }
 
         extraNoncePlaceHolderLength = BitcoinConstants.ExtranoncePlaceHolderLength;
         this.isPoS = isPoS;
@@ -717,6 +731,20 @@ public class BitcoinJob
         return nTime >= currentTemplateTime &&
             (long) nTime <= now + maxFutureSeconds &&
             nTime <= uint.MaxValue;
+    }
+
+    internal static uint ApplyCheetahTimestamp(uint templateTime, long now, int aheadSeconds)
+    {
+        if(aheadSeconds < 0)
+            return templateTime;
+
+        var maximum = now + aheadSeconds;
+        if(maximum > uint.MaxValue)
+            maximum = uint.MaxValue;
+        if(maximum < uint.MinValue)
+            return templateTime;
+
+        return (uint) maximum;
     }
 
     #endregion // API-Surface

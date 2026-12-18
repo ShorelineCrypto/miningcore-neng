@@ -32,6 +32,9 @@ public class CoinbaseAux
 
 public class BlockTemplate
 {
+    [JsonIgnore]
+    public ulong PreviousBlockTime { get; set; }
+
     /// <summary>
     /// The preferred block version
     /// </summary>

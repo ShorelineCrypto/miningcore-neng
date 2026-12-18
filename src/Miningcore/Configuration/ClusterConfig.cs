@@ -224,6 +224,9 @@ public partial class BitcoinTemplate : CoinTemplate
 
     [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
     public int? MaxFutureNTimeSeconds { get; set; }
+
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public int? CheetahTimestampAheadSeconds { get; set; }
 }
 
 public enum EquihashSubfamily
