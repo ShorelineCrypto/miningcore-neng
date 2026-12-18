@@ -94,6 +94,16 @@ public class BitcoinJobManager : BitcoinJobManagerBase<BitcoinJob>
             }
 
             var blockTemplate = response.Response;
+
+            if(coin.CheetahDifficulty.HasValue && !string.IsNullOrEmpty(blockTemplate.PreviousBlockhash))
+            {
+                var previousBlockResponse = await rpc.ExecuteAsync<Block>(logger,
+                    BitcoinCommands.GetBlock, ct, new[] { (object) blockTemplate.PreviousBlockhash });
+
+                if(previousBlockResponse.Error == null)
+                    blockTemplate.PreviousBlockTime = previousBlockResponse.Response?.Time ?? 0;
+            }
+
             var job = currentJob;
 
             var isNew = job == null ||
@@ -112,6 +122,10 @@ public class BitcoinJobManager : BitcoinJobManagerBase<BitcoinJob>
                     poolConfig, extraPoolConfig, clusterConfig, clock, poolAddressDestination, network, isPoS,
                     ShareMultiplier, coin.CoinbaseHasherValue, coin.HeaderHasherValue,
                     !isPoS ? coin.BlockHasherValue : coin.PoSBlockHasherValue ?? coin.BlockHasherValue);
+
+                if(job.IsCheetahTemplate)
+                    logger.Info(() =>
+                        $"Nengcoin Cheetah template height={blockTemplate.Height} previous-block-age={job.PreviousBlockAgeSeconds}s stratum-curtime={blockTemplate.CurTime}");
 
                 lock(jobLock)
                 {

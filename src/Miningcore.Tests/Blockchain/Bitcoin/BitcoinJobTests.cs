@@ -25,6 +25,16 @@ public class BitcoinJobTests : TestBase
         Assert.Equal(expected, BitcoinJob.IsNTimeInRange(nTime, templateTime, now, maxFutureSeconds));
     }
 
+    [Theory]
+    [InlineData(900u, 1000L, 25, 1025u)]
+    [InlineData(1000u, 1000L, 25, 1025u)]
+    [InlineData(900u, 4294967280L, 25, 4294967295u)]
+    public void Cheetah_Timestamp_Is_Pooled_Ahead(
+        uint templateTime, long now, int aheadSeconds, uint expected)
+    {
+        Assert.Equal(expected, BitcoinJob.ApplyCheetahTimestamp(templateTime, now, aheadSeconds));
+    }
+
     [Fact]
     public void Process_Valid_Block()
     {
