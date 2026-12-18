@@ -26,6 +26,8 @@ public class BitcoinJob
     protected int extraNoncePlaceHolderLength;
     protected IHashAlgorithm headerHasher;
     protected bool isPoS;
+    protected bool isCheetahTemplate;
+    protected int maxFutureNTimeSeconds = 7200;
     protected string txComment;
     protected PayeeBlockTemplateExtra payeeParameters;
 
@@ -581,6 +583,11 @@ public class BitcoinJob
         scriptSigFinalBytes = new Script(Op.GetPushOp(Encoding.UTF8.GetBytes(coinbaseString))).ToBytes();
 
         Difficulty = new Target(System.Numerics.BigInteger.Parse(BlockTemplate.Target, NumberStyles.HexNumber)).Difficulty;
+        isCheetahTemplate = coin.CheetahDifficulty.HasValue &&
+            Math.Abs(Difficulty - coin.CheetahDifficulty.Value) <=
+            Math.Max(1e-9, coin.CheetahDifficulty.Value * 0.01);
+        maxFutureNTimeSeconds = extraPoolConfig?.MaxFutureNTimeSeconds ??
+            coin.MaxFutureNTimeSeconds ?? 7200;
 
         extraNoncePlaceHolderLength = BitcoinConstants.ExtranoncePlaceHolderLength;
         this.isPoS = isPoS;
@@ -673,7 +680,8 @@ public class BitcoinJob
             throw new StratumException(StratumError.Other, "incorrect size of ntime");
 
         var nTimeInt = uint.Parse(nTime, NumberStyles.HexNumber);
-        if(nTimeInt < BlockTemplate.CurTime || nTimeInt > ((DateTimeOffset) clock.Now).ToUnixTimeSeconds() + 7200)
+        var now = ((DateTimeOffset) clock.Now).ToUnixTimeSeconds();
+        if(!IsNTimeInRange(nTimeInt, BlockTemplate.CurTime, now, maxFutureNTimeSeconds))
             throw new StratumException(StratumError.Other, "ntime out of range");
 
         // validate nonce
@@ -699,6 +707,16 @@ public class BitcoinJob
             throw new StratumException(StratumError.DuplicateShare, "duplicate share");
 
         return ProcessShareInternal(worker, extraNonce2, nTimeInt, nonceInt, versionBitsInt);
+    }
+
+    internal static bool IsNTimeInRange(uint nTime, uint currentTemplateTime, long now, int maxFutureSeconds)
+    {
+        if(maxFutureSeconds < 0)
+            return false;
+
+        return nTime >= currentTemplateTime &&
+            (long) nTime <= now + maxFutureSeconds &&
+            nTime <= uint.MaxValue;
     }
 
     #endregion // API-Surface

@@ -14,6 +14,17 @@ namespace Miningcore.Tests.Blockchain.Bitcoin;
 
 public class BitcoinJobTests : TestBase
 {
+    [Theory]
+    [InlineData(1000u, 900u, 1000L, 30, true)]
+    [InlineData(1031u, 900u, 1000L, 30, false)]
+    [InlineData(899u, 900u, 1000L, 30, false)]
+    [InlineData(1030u, 900u, 1000L, 30, true)]
+    public void NTime_Is_Validated_Against_Future_Limit(
+        uint nTime, uint templateTime, long now, int maxFutureSeconds, bool expected)
+    {
+        Assert.Equal(expected, BitcoinJob.IsNTimeInRange(nTime, templateTime, now, maxFutureSeconds));
+    }
+
     [Fact]
     public void Process_Valid_Block()
     {

@@ -38,4 +38,10 @@ public class BitcoinPoolConfigExtra
     /// Custom Arguments for getblocktemplate RPC
     /// </summary>
     public JToken GBTArgs { get; set; }
+
+    /// <summary>
+    /// Maximum number of seconds submit timestamps may be ahead of pool time.
+    /// Overrides the coin template value.
+    /// </summary>
+    public int? MaxFutureNTimeSeconds { get; set; }
 }
